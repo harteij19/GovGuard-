@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     ]
     APP_NAME: str = "GovGuard"
     SECRET_KEY: str = "govguard-secret-key-change-in-production"
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
 
 
 @lru_cache

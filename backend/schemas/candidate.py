@@ -5,6 +5,7 @@ from datetime import datetime
 class CandidateBase(BaseModel):
     name: str
     role: str
+    email: Optional[str] = None
     status: str = "pending"
     skill_match_percent: Optional[int] = None
     experience_summary: Optional[str] = None

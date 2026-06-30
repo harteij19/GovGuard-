@@ -6,6 +6,7 @@ from database.engine import get_db
 from models.approval import Approval
 from models.action import Action
 from models.session import Session
+from models.candidate import Candidate
 from schemas.approval import ApprovalResponse, ApproveRequest, RejectRequest, ReceiptResponse
 from core.armoriq import approve_action, reject_action
 
@@ -41,8 +42,20 @@ async def get_approvals(status: str = None, db: AsyncSession = Depends(get_db)):
 @router.post('/{approval_id}/approve', response_model=ReceiptResponse)
 async def approve(approval_id: str, req: ApproveRequest, db: AsyncSession = Depends(get_db)):
     try:
+        # Fetch candidate info to send email
+        q = select(Approval, Session, Candidate).join(Session, Approval.session_id == Session.id).join(Candidate, Session.candidate_id == Candidate.id).where(Approval.id == approval_id)
+        res = await db.execute(q)
+        row = res.first()
+
         receipt = await approve_action(db, approval_id, req.approver)
         await db.commit()
+        
+        if row:
+            app, sess, cand = row
+            if cand and cand.email:
+                from services.email_service import send_onboarding_email
+                await send_onboarding_email(cand.email, cand.name, cand.role, approved_admin=True)
+                
         return receipt
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -52,8 +65,20 @@ async def approve(approval_id: str, req: ApproveRequest, db: AsyncSession = Depe
 @router.post('/{approval_id}/reject')
 async def reject(approval_id: str, req: RejectRequest, db: AsyncSession = Depends(get_db)):
     try:
+        # Fetch candidate info to send email
+        q = select(Approval, Session, Candidate).join(Session, Approval.session_id == Session.id).join(Candidate, Session.candidate_id == Candidate.id).where(Approval.id == approval_id)
+        res = await db.execute(q)
+        row = res.first()
+
         await reject_action(db, approval_id, req.reason)
         await db.commit()
+        
+        if row:
+            app, sess, cand = row
+            if cand and cand.email:
+                from services.email_service import send_onboarding_email
+                await send_onboarding_email(cand.email, cand.name, cand.role, approved_admin=False, rejected=True)
+
         return {'status': 'rejected'}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

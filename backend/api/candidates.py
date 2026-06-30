@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, UploadFi
 import io
 import PyPDF2
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from typing import List
 
 from database.engine import get_db
@@ -32,6 +32,7 @@ async def upload_candidate(file: UploadFile = File(...), db: AsyncSession = Depe
         candidate = Candidate(
             name=profile.get("employee_name", "Unknown"),
             role=profile.get("employee_role", "Unknown"),
+            email=profile.get("email"),
             status="pending",
             skill_match_percent=profile.get("skill_match_percent"),
             experience_summary=profile.get("experience_summary"),
@@ -57,6 +58,12 @@ async def list_candidates(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Candidate).order_by(Candidate.created_at.desc()))
     return result.scalars().all()
 
+@router.delete('/clear')
+async def clear_candidates(db: AsyncSession = Depends(get_db)):
+    await db.execute(delete(Candidate))
+    await db.commit()
+    return {"status": "cleared"}
+
 @router.post('/{id}/approve', response_model=SessionResponse)
 async def approve_candidate(id: str, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Candidate).where(Candidate.id == id))
@@ -66,6 +73,8 @@ async def approve_candidate(id: str, background_tasks: BackgroundTasks, db: Asyn
         
     candidate.status = "approved"
     await db.commit()
+    
+    # Email sending moved to the Guardrail Approval phase (api/approvals.py)
     
     session = await setup_onboarding_session(db, candidate.name, candidate.role, candidate.additional_requests)
     session.candidate_id = candidate.id
@@ -83,3 +92,21 @@ async def approve_candidate(id: str, background_tasks: BackgroundTasks, db: Asyn
         session.plan = plan_res.scalar_one_or_none()
         
     return session
+
+@router.post('/{id}/reject')
+async def reject_candidate(id: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Candidate).where(Candidate.id == id))
+    candidate = result.scalar_one_or_none()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+        
+    candidate.status = "rejected"
+    await db.commit()
+    
+    # Send direct rejection email
+    if candidate.email:
+        from services.email_service import send_onboarding_email
+        await send_onboarding_email(candidate.email, candidate.name, candidate.role, direct_rejection=True)
+        
+    return {"status": "rejected"}
+

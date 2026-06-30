@@ -1,5 +1,5 @@
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Shield, Settings, Activity, Users, BarChart } from 'lucide-react'
+import { LayoutDashboard, Shield, Settings, Activity, Users, BarChart, LogOut } from 'lucide-react'
 import Landing from './pages/Landing'
 import Careers from './pages/Careers'
 import RecruiterDashboard from './pages/RecruiterDashboard'
@@ -13,7 +13,17 @@ import { useState } from 'react'
 
 function App() {
   const location = useLocation()
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('govguard_auth') === 'true')
+  
+  const handleLogin = () => {
+    localStorage.setItem('govguard_auth', 'true')
+    setIsAuthenticated(true)
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('govguard_auth')
+    setIsAuthenticated(false)
+  }
   
   const isPublicRoute = ['/', '/careers', '/login'].includes(location.pathname)
 
@@ -31,8 +41,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/careers" element={<Careers />} />
-        <Route path="/login" element={<Login onLogin={() => setIsAuthenticated(true)} />} />
-        <Route path="*" element={<Login onLogin={() => setIsAuthenticated(true)} />} />
+        <Route path="/login" element={<Login onLogin={handleLogin} />} />
+        <Route path="*" element={<Login onLogin={handleLogin} />} />
       </Routes>
     )
   }
@@ -65,6 +75,13 @@ function App() {
               </Link>
             ))}
           </nav>
+        </div>
+        
+        <div className="p-4 border-t border-govguard-border">
+          <button onClick={handleLogout} className="flex items-center space-x-3 px-4 py-3 w-full text-left rounded-lg text-govguard-text-secondary hover:bg-govguard-border hover:text-white transition-colors">
+            <LogOut className="w-5 h-5" />
+            <span>Logout</span>
+          </button>
         </div>
       </aside>
 

@@ -14,16 +14,14 @@ def extract_candidate_profile(resume_text: str) -> dict:
     if lines:
         name = lines[0][:30] # Just grab the first line as a mock name
         
-    # Determine role
-    role = "Software Engineer"
-    if "product" in text_lower:
-        role = "Product Manager"
-    elif "data" in text_lower:
-        role = "Data Scientist"
-    elif "design" in text_lower:
-        role = "Product Designer"
-    elif "security" in text_lower or "devops" in text_lower:
-        role = "Security Engineer"
+    # Determine role - strict HR focus
+    role = "HR Junior"
+    if "manager" in text_lower or "senior" in text_lower or "director" in text_lower:
+        role = "HR Manager"
+    elif "talent" in text_lower or "recruiter" in text_lower or "acquisition" in text_lower:
+        role = "Talent Acquisition Specialist"
+    elif "admin" in text_lower or "operations" in text_lower:
+        role = "HR Operations Admin"
         
     # Determine risk requests
     additional_requests = ""
@@ -55,9 +53,14 @@ def extract_candidate_profile(resume_text: str) -> dict:
     if "finance" in text_lower:
         risks.append("Needs high-privilege financial access - strict approval required")
 
+    # Extract email from resume
+    email_match = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', resume_text)
+    email = email_match.group(0) if email_match else None
+
     return {
         "employee_name": name,
         "employee_role": role,
+        "email": email,
         "additional_requests": additional_requests.strip(),
         "skill_match_percent": skill_match_percent,
         "experience_summary": f"{name} appears to have a solid background suitable for a {role} position.",

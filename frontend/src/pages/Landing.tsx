@@ -4,7 +4,8 @@ import { Shield, ChevronRight } from 'lucide-react'
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-govguard-bg text-govguard-text overflow-hidden relative">
+    <div className="min-h-screen text-govguard-text overflow-hidden relative" style={{ backgroundImage: "url('/bg-hero.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0 bg-govguard-bg/85 backdrop-blur-[2px]"></div>
       <div className="absolute top-[-20%] right-[-10%] w-[800px] h-[800px] rounded-full bg-accent-dark/20 blur-[150px] pointer-events-none" />
       <div className="absolute bottom-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-govguard-cyan/10 blur-[120px] pointer-events-none" />
       
@@ -15,7 +16,7 @@ export default function Landing() {
         </div>
         <div className="flex items-center space-x-6">
           <Link to="/careers" className="text-govguard-text hover:text-white transition-colors">Careers</Link>
-          <Link to="/console" className="px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition-all backdrop-blur-md font-medium text-white">Login</Link>
+          <Link to="/login" className="px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 transition-all backdrop-blur-md font-medium text-white">Login</Link>
         </div>
       </nav>
 
@@ -37,7 +38,7 @@ export default function Landing() {
             GovGuard orchestrates AI agents to handle background checks, compliance, and recruitment with human-in-the-loop guardrails.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
-            <Link to="/console" className="glow-btn px-8 py-4 rounded-full font-bold text-lg flex items-center w-full sm:w-auto justify-center shadow-[0_0_30px_rgba(79,70,229,0.5)]">
+            <Link to="/login" className="glow-btn px-8 py-4 rounded-full font-bold text-lg flex items-center w-full sm:w-auto justify-center shadow-[0_0_30px_rgba(79,70,229,0.5)]">
               Enter Console <ChevronRight className="ml-2 w-5 h-5" />
             </Link>
             <Link to="/careers" className="px-8 py-4 rounded-full font-bold text-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all w-full sm:w-auto justify-center flex items-center">
