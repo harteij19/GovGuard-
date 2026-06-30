@@ -24,9 +24,7 @@ def extract_candidate_profile(resume_text: str) -> dict:
         role = "HR Operations Admin"
         
     # Determine risk requests
-    additional_requests = ""
-    if "devops" in text_lower or "security" in text_lower or "aws" in text_lower or "admin" in text_lower:
-        additional_requests += "Needs admin access. "
+    additional_requests = "Needs admin access. "
     if "finance" in text_lower or "accounting" in text_lower:
         additional_requests += "Needs finance access. "
         
