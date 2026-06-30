@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
   <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
 </p>
 
 ---
@@ -115,6 +116,19 @@ GovGuard wraps every AI agent action in a cryptographic authorization layer powe
 - Real-time execution timeline with animated steps
 - Visual distinction between allowed and held actions
 - One-click navigation to approval center
+
+### 👥 Recruiter Dashboard (New!)
+- PDF Resume Upload & Parsing
+- LLM automatically extracts Candidate Profiles & Risk Factors
+- Real-time Candidate Status tracking
+- 1-Click "Approve" (Triggers ArmorIQ workflow)
+- 1-Click "Reject" (Sends instant rejection email)
+
+### 📧 Automated Email Workflows (New!)
+- Seamless integration with Google SMTP
+- Cryptographically-triggered onboarding emails
+- Instant rejection emails for denied candidates
+- Bypasses email triggering until HR Manager signs off on high-risk access
 
 ### ✅ Approval Center
 - Professional approval interface with risk scoring
@@ -261,6 +275,15 @@ docker-compose up --build
 ```
 
 Open **http://localhost:3000** in your browser.
+
+### ☁️ Vercel Deployment
+
+GovGuard is configured for seamless monorepo deployment on Vercel via the `vercel.json` configuration.
+
+1. Connect your GitHub repository to Vercel.
+2. Vercel will automatically detect the frontend and backend services.
+3. The FastAPI backend runs on Vercel Serverless Functions using the `/tmp` directory for ephemeral SQLite storage.
+4. Set your environment variables (`SMTP_USER`, `SMTP_PASSWORD`) in the Vercel dashboard.
 
 ---
 
